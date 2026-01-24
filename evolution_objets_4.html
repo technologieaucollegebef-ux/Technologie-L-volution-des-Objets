@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation : Évolution des Objets Techniques</title>
+    <style>
+        :root { --primary: #3498db; --secondary: #2ecc71; --error: #e74c3c; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #quiz-container { background: white; width: 95%; max-width: 650px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        #header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-weight: bold; }
+        #timer { color: var(--error); font-size: 1.2rem; background: #fee; padding: 5px 10px; border-radius: 5px; }
+        #progress-bar { width: 100%; height: 8px; background: #eee; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        #progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.3s; }
+        h1 { font-size: 1.3rem; text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        .question { font-size: 1.1rem; font-weight: bold; margin-bottom: 20px; min-height: 50px; color: #34495e; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 12px; border: 2px solid #eee; border-radius: 8px; cursor: pointer; transition: 0.2s; text-align: left; background: white; font-size: 1rem; outline: none; }
+        .option-btn:hover { border-color: var(--primary); background: #f0f7ff; }
+        .correct { background-color: #d4edda !important; border-color: var(--secondary) !important; color: #155724; }
+        .wrong { background-color: #f8d7da !important; border-color: var(--error) !important; color: #721c24; }
+        #next-btn { margin-top: 25px; width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; display: none; font-weight: bold; font-size: 1.1rem; }
+        #result-screen { text-align: center; display: none; }
+        .final-grade { font-size: 4rem; font-weight: bold; color: var(--primary); margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="game-screen">
+        <div id="header-info">
+            <div id="timer">⏳ 10:00</div>
+            <div id="step">Question 1/40</div>
+        </div>
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+        <h1>L'évolution des objets techniques</h1>
+        <div id="question-text" class="question">Chargement...</div>
+        <div id="options-container" class="options"></div>
+        <button id="next-btn" onclick="nextQuestion()">Passer à la question suivante →</button>
+    </div>
+
+    <div id="result-screen">
+        <h1>Bilan de l'évaluation</h1>
+        <div class="final-grade" id="grade-display">00/20</div>
+        <p id="score-text"></p>
+        <p id="comment" style="font-weight: bold; font-size: 1.1rem;"></p>
+        <button onclick="location.reload()" style="margin-top:20px; padding: 15px 30px; cursor: pointer; background: var(--secondary); color: white; border: none; border-radius: 8px; font-weight: bold;">Recommencer le test</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "Comment définit-on une découverte scientifique ?", o: ["Une connaissance nouvelle d'un phénomène naturel", "La fabrication d'un nouvel appareil", "L'amélioration d'un objet existant", "La vente d'un nouveau matériau"], a: 0 },
+        { q: "Qu'est-ce qu'une invention ?", o: ["Une nouvelle technique ou un nouveau matériau créé par l'homme", "L'observation d'un fait qui existe déjà dans la nature", "Le perfectionnement d'un produit déjà commercialisé", "Une série chronologique d'objets"], a: 0 },
+        { q: "Une innovation technique correspond à :", o: ["L'amélioration d'un objet existant pour mieux répondre aux besoins", "La découverte d'une loi de la physique", "La création d'un composant totalement inconnu", "Une trace écrite sur un support numérique"], a: 0 },
+        { q: "Lequel de ces éléments est une découverte scientifique ?", o: ["L'électricité", "Le magnétron", "Le four à micro-ondes", "Le smartphone"], a: 0 },
+        { q: "Le transistor est considéré comme :", o: ["Une invention", "Une découverte scientifique", "Une innovation logicielle", "Une famille d'objets"], a: 0 },
+        { q: "Pourquoi l'appareil photo du smartphone est-il une innovation ?", o: ["Il améliore l'usage en permettant le partage immédiat", "Il a été découvert dans la nature", "Il utilise des produits chimiques pour fixer l'image", "Il ne répond à aucun besoin actuel"], a: 0 },
+        { q: "Quel composant technique permet de générer de la chaleur dans un four à micro-ondes ?", o: ["Le magnétron", "Le transistor", "La pile électrique", "Le capteur optique"], a: 0 },
+        { q: "Quel était le besoin initial satisfait par la photographie argentique ?", o: ["Conserver physiquement la trace d'un souvenir", "Publier des images sur les réseaux sociaux", "Détecter les navires ennemis", "Écouter de la musique"], a: 0 },
+        { q: "Qu'est-ce qu'une 'famille d'objets' ?", o: ["Un ensemble d'objets remplissant la même fonction d'usage", "Des objets fabriqués par la même usine", "Des objets ayant la même couleur", "Des objets fonctionnant uniquement à l'électricité"], a: 0 },
+        { q: "Quelle est la fonction d'usage commune entre une plume d'oie et un stylo numérique ?", o: ["Laisser une trace écrite ou un dessin sur un support", "Se connecter à un réseau Wi-Fi", "Fonctionner sans aucune source d'énergie", "Envoyer des courriers électroniques"], a: 0 },
+        { q: "Quel objet d'écriture utilise le plus de matériaux renouvelables ?", o: ["La plume d'oie", "Le stylo plume en métal", "Le stylo bille en plastique", "Le stylo numérique"], a: 0 },
+        { q: "Quelle évolution technologique majeure a permis l'essor des lave-linges modernes ?", o: ["L'arrivée de l'électricité dans les foyers", "L'invention de la roue en bois", "La découverte du feu", "Le développement de l'imprimerie"], a: 0 },
+        { q: "Comment appelle-t-on la suite chronologique des évolutions d'un objet ?", o: ["Une lignée d'objets", "Une famille d'objets", "Une innovation majeure", "Une découverte technique"], a: 0 },
+        { q: "Quel est l'avantage principal d'un lave-linge connecté par rapport à un modèle classique ?", o: ["Le contrôle à distance via une application mobile", "Une consommation d'eau multipliée par deux", "L'absence totale de moteur électrique", "Un prix d'achat beaucoup plus bas"], a: 0 },
+        { q: "Pour rendre un stylo bille plus écoresponsable, on peut :", o: ["Utiliser du plastique recyclé pour sa fabrication", "Le jeter dans la nature après usage", "Ajouter des composants électroniques", "L'emballer dans plusieurs couches de plastique"], a: 0 },
+        { q: "À quel besoin le développement des consoles de jeux vidéo a-t-il répondu ?", o: ["Le besoin de divertissement interactif à domicile", "Le besoin de nettoyer le linge plus vite", "Le besoin de détecter des avions de guerre", "Le besoin de cuisiner rapidement"], a: 0 },
+        { q: "Quelle est la fonction d'usage historique de base d'un téléphone ?", o: ["Communiquer à distance par la voix", "Prendre des photos haute définition", "Naviguer sur les réseaux sociaux", "Servir de console de jeux portable"], a: 0 },
+        { q: "L'évolution du disque vinyle vers le streaming musical montre :", o: ["Une tendance vers la dématérialisation de l'objet", "Que les objets deviennent de plus en plus encombrants", "Que la qualité sonore n'a plus aucune importance", "Que les gens n'écoutent plus de musique"], a: 0 },
+        { q: "La sensibilité de certains produits chimiques à la lumière est :", o: ["Une découverte scientifique", "Une innovation logicielle", "Une lignée d'objets", "Une fonction d'usage"], a: 0 },
+        { q: "À quoi sert principalement le 'mode hors connexion' d'une application de streaming ?", o: ["À écouter de la musique sans accès à Internet", "À augmenter la qualité sonore du smartphone", "À payer l'abonnement moins cher chaque mois", "À économiser la mémoire de stockage de l'appareil"], a: 0 },
+        { q: "Quels critères utilise-t-on pour comparer deux objets techniques ?", o: ["Prix, performance, facilité d'usage et impact écologique", "Uniquement la couleur et le poids", "Seulement le nom de la marque", "La taille du manuel d'utilisation"], a: 0 },
+        { q: "Pourquoi les objets techniques doivent-ils évoluer ?", o: ["Pour répondre à de nouveaux besoins ou utiliser de nouvelles techniques", "Parce que c'est une loi obligatoire pour tous les produits", "Pour qu'ils tombent en panne plus rapidement", "Uniquement pour changer leur apparence esthétique"], a: 0 },
+        { q: "L'effet des micro-ondes sur les molécules d'eau est :", o: ["Une découverte scientifique", "Une innovation technologique", "Une invention humaine", "Une famille d'objets"], a: 0 },
+        { q: "Lequel de ces objets d'écriture produit généralement le plus de déchets ?", o: ["Le stylo bille jetable", "Le crayon à papier en bois", "La plume d'oie", "Le stylo plume rechargeable"], a: 0 },
+        { q: "Quel était l'usage premier de la technologie du magnétron pendant la guerre ?", o: ["Le radar pour détecter l'ennemi", "Le chauffage des repas des soldats", "La transmission de musique par radio", "La chirurgie médicale"], a: 0 },
+        { q: "Un stylo numérique crée une trace virtuelle en envoyant :", o: ["Un signal électronique à un écran", "De l'encre liquide sur du papier", "De la chaleur sur un support spécial", "Des ondes sonores"], a: 0 },
+        { q: "La photographie argentique repose sur :", o: ["La fixation d'une image grâce à la chimie", "L'enregistrement de données sur une puce", "Le dessin manuel par un robot", "La projection d'ombres chinoises"], a: 0 },
+        { q: "Quel est l'inconvénient majeur d'une platine vinyle ?", o: ["Elle n'est pas portable et les disques sont fragiles", "Le son est de mauvaise qualité pour les experts", "Elle consomme plus qu'un lave-linge", "Elle ne peut lire que de la musique moderne"], a: 0 },
+        { q: "Le besoin en photographie est passé de 'conserver un souvenir' à :", o: ["Communiquer et partager l'instant présent", "Réduire le nombre de photos prises", "Utiliser des appareils de plus en plus lourds", "Ne plus utiliser d'électricité"], a: 0 },
+        { q: "Lequel est conçu pour durer le plus longtemps ?", o: ["Le stylo plume rechargeable", "Le stylo bille en plastique", "Le feutre à dessin", "Le crayon à papier"], a: 0 },
+        { q: "L'évolution d'un lave-linge vers le modèle 'connecté' montre :", o: ["L'intégration d'Internet dans les objets quotidiens", "Le retour aux techniques de lavage manuel", "L'abandon des moteurs électriques", "Que les vêtements sont plus fragiles qu'avant"], a: 0 },
+        { q: "La fonction d'usage répond à la question :", o: ["À quoi sert cet objet ?", "Combien coûte cet objet ?", "Qui a inventé cet objet ?", "En quelle année a-t-il été fabriqué ?"], a: 0 },
+        { q: "Quel système offre l'accès au plus grand catalogue musical ?", o: ["Le smartphone avec streaming", "Le disque vinyle", "Le disque compact (CD)", "La cassette audio"], a: 0 },
+        { q: "Pourquoi le transistor est-il une invention ?", o: ["C'est une nouvelle technique créée par l'homme", "C'est un phénomène naturel découvert dans l'espace", "C'est un objet qui n'a aucune utilité", "C'est une espèce animale disparue"], a: 0 },
+        { q: "Le dosage automatique d'un lave-linge permet principalement :", o: ["D'économiser de l'eau et de la lessive", "De laver le linge sans électricité", "De changer la couleur des vêtements", "D'accélérer la vitesse de rotation"], a: 0 },
+        { q: "Le téléphone portable moderne est devenu :", o: ["Un outil multifonction pour gérer sa vie numérique", "Un objet servant uniquement à parler", "Un appareil plus lourd qu'un téléphone fixe", "Une simple lampe de poche"], a: 0 },
+        { q: "Si un abonnement coûte 9,99€ et un autre 11,99€, le premier est :", o: ["Le moins cher", "Le plus performant", "Le plus cher", "Le plus ancien"], a: 0 },
+        { q: "Un ensemble de stylos, crayons et plumes forme :", o: ["Une famille d'objets", "Une découverte scientifique", "Une invention électronique", "Un réseau social"], a: 0 },
+        { q: "Le fonctionnement d'une console de jeux repose sur :", o: ["L'électricité et les transistors", "La combustion de charbon", "La force hydraulique", "Le magnétisme naturel des roches"], a: 0 },
+        { q: "En technologie, un besoin correspond à :", o: ["Une nécessité ou un désir ressenti par un utilisateur", "Une invention qui ne sert à rien", "La couleur préférée d'un designer", "Le prix d'un composant"], a: 0 }
+    ];
+
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let timerSeconds = 600;
+    let timerInterval;
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function initQuiz() {
+        questions = JSON.parse(JSON.stringify(quizData));
+        shuffle(questions);
+        
+        questions.forEach(q => {
+            const correctText = q.o[q.a];
+            shuffle(q.o);
+            q.a = q.o.indexOf(correctText);
+        });
+
+        startTimer();
+        loadQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            let mins = Math.floor(timerSeconds / 60);
+            let secs = timerSeconds % 60;
+            document.getElementById('timer').innerText = `⏳ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('step').innerText = `Question ${currentIdx + 1}/40`;
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        q.o.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            container.appendChild(btn);
+        });
+
+        document.getElementById('progress-fill').style.width = (currentIdx / 40 * 100) + '%';
+    }
+
+    function checkAnswer(idx) {
+        const q = questions[currentIdx];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        if (idx === q.a) {
+            score++;
+            buttons[idx].classList.add('correct');
+        } else {
+            buttons[idx].classList.add('wrong');
+            buttons[q.a].classList.add('correct');
+        }
+        
+        buttons.forEach(b => b.onclick = null);
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < 40) loadQuestion();
+        else showResults();
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        const noteSur20 = (score / 40 * 20).toFixed(1);
+        document.getElementById('grade-display').innerText = `${noteSur20}/20`;
+        document.getElementById('score-text').innerText = `Tu as obtenu ${score} bonnes réponses sur 40.`;
+        
+        let comment = "";
+        if (noteSur20 >= 16) comment = "Excellent ! Tu es un expert en technologie. 🏆";
+        else if (noteSur20 >= 13) comment = "Très bon travail, l'essentiel est maîtrisé ! 👍";
+        else if (noteSur20 >= 10) comment = "C'est correct, mais relis bien les définitions. 📚";
+        else comment = "Attention, il faut revoir les bases du cours. ✍️";
+        document.getElementById('comment').innerText = comment;
+    }
+
+    initQuiz();
+</script>
+
+</body>
+</html>
